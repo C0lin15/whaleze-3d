@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whaleze · Station 3D</title>
+<meta name="claude:search" content="Maquette 3D interactive de la station d'observation marine Whaleze, un radar anti-collision pour les baleines. On fait tourner, zoome et explore la tour sur trois pieds, son toit avec drone et capteurs, puis une scène large avec récif, hydrophones et baleine. Visionneuse 3D sombre bleu marine, pensée pour le téléphone.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.1/wdth.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.2/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.2/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.2/600.css">
+<style>
+  :root{--abysse:#0C1429;--ecume:#F7F5EF;--houle:#3C5372;--signal:#3FA9F5;--corail:#FF6B4A;--sable:#E9E1D0;color-scheme:dark;
+    --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--abysse);font-family:Inter,system-ui,sans-serif;color:var(--ecume);overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+  .arch{font-family:'Archivo Variable',Archivo,system-ui,sans-serif;font-stretch:125%}
+  header{position:fixed;top:calc(28px + var(--st));left:calc(32px + var(--sl));pointer-events:none;max-width:420px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{width:44px;height:50px;flex:none}
+  .brand span{display:block;font-weight:800;font-size:22px;letter-spacing:.22em}
+  .brand small{display:block;margin-top:3px;font:600 8.5px Inter,sans-serif;letter-spacing:.3em;color:#c9d2e0}
+  .sur{margin-top:26px;font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);display:flex;align-items:center;gap:8px}
+  .sur i{width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 4px rgba(63,169,245,.18)}
+  h1{margin:8px 0 0;font-weight:800;font-size:52px;line-height:1.02}
+  .tag{margin:12px 0 0;font-size:17px;line-height:1.5;color:#c9d2e0}
+  .facts{position:fixed;right:calc(32px + var(--sr));top:calc(30px + var(--st));pointer-events:none;text-align:right}
+  .facts div{font-size:13px;line-height:1.3;color:#aab6c9;margin-bottom:12px}
+  .facts b{display:block;font-weight:700;font-size:22px;color:var(--ecume)}
+  .facts .al b{color:var(--corail)}
+  .bar{position:fixed;left:50%;bottom:calc(64px + var(--sb));transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+  button{font:600 14px Inter,sans-serif;min-height:44px;border:1.5px solid var(--houle);background:rgba(12,20,41,.85);color:var(--ecume);padding:10px 16px;border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
+  button:hover{border-color:var(--signal)}
+  button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  button.on{background:var(--signal);border-color:var(--signal);color:var(--abysse)}
+  .modes{position:fixed;left:50%;top:calc(26px + var(--st));transform:translateX(-50%);display:flex;background:rgba(12,20,41,.85);border:1.5px solid var(--houle);border-radius:999px;padding:3px}
+  .modes button{border:0;background:transparent;min-height:40px}
+  .modes button.on{background:var(--ecume);color:var(--abysse)}
+  #views{display:contents}
+  .houle{position:fixed;left:0;right:0;bottom:0;height:calc(46px + var(--sb));pointer-events:none}
+  .scrim{position:fixed;left:0;right:0;top:0;height:360px;pointer-events:none;background:linear-gradient(180deg,rgba(12,20,41,.92) 0%,rgba(12,20,41,.6) 55%,rgba(12,20,41,0) 100%)}
+  .scrimb{position:fixed;left:0;right:0;bottom:0;height:220px;pointer-events:none;background:linear-gradient(0deg,rgba(12,20,41,.88),rgba(12,20,41,0))}
+  #load{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:14px;font-size:14px;color:#aab6c9;pointer-events:none;transition:opacity .4s}
+  #load .pb{width:180px;height:3px;border-radius:3px;background:var(--houle);overflow:hidden}
+  #load .pb i{display:block;height:100%;width:0;background:var(--signal);transition:width .2s}
+  .hint{position:fixed;left:50%;bottom:calc(178px + var(--sb));transform:translateX(-50%);font:500 13px Inter,sans-serif;color:#c9d2e0;background:rgba(12,20,41,.7);border:1px solid var(--houle);padding:8px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
+  @media (max-width:760px){
+    header{top:calc(14px + var(--st));left:calc(16px + var(--sl));right:16px;max-width:none}
+    .brand{gap:9px}.brand svg{width:30px;height:34px}.brand span{font-size:16px}.brand small{font-size:6.5px;letter-spacing:.24em}
+    .sur{margin-top:14px;font-size:11px}.sur i{width:7px;height:7px}
+    h1{font-size:30px;margin-top:4px}
+    .tag{font-size:14px;margin-top:6px;max-width:330px}
+    .facts{display:none}
+    .scrim{height:250px}
+    .modes{top:auto;bottom:calc(122px + var(--sb))}
+    .bar{left:0;right:0;transform:none;max-width:none;bottom:calc(60px + var(--sb));flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:2px max(16px,var(--sl)) 2px 16px;scrollbar-width:none}
+    .bar::-webkit-scrollbar{display:none}
+    .bar button{flex:none;padding:10px 14px}
+    .hint{bottom:calc(186px + var(--sb))}
+  }
+  @media (max-height:640px) and (max-width:760px){.tag{display:none}}
+  @media (max-height:500px){header .sur,header h1,header .tag,.facts,.hint{display:none}.modes{top:calc(10px + var(--st));bottom:auto}
+    .bar{left:0;right:0;transform:none;max-width:none;bottom:calc(44px + var(--sb));flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:2px 16px;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.bar button{flex:none}.scrim{height:110px}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="scrim"></div><div class="scrimb"></div>
+<div id="load"><span id="lt">Chargement de la maquette…</span><div class="pb"><i id="lp"></i></div></div>
+<div class="hint" id="hint">Glissez pour tourner · pincez pour zoomer</div>
+<header>
+  <div class="brand"><svg viewBox="-43.7 -50.0 87.5 100.0" aria-hidden="true"><path fill="#F7F5EF" fill-rule="evenodd" d="M-29.1 -38.0L-27.3 -36.1L-26.7 -36.3L-23.2 -39.3L-19.8 -41.6L-17.0 -43.1L-13.0 -44.8L-12.2 -44.9L-10.9 -45.5L-10.5 -45.5L-9.2 -45.9L-6.0 -46.6L-1.1 -47.0L1.4 -47.0L6.2 -46.6L7.6 -46.2L8.9 -46.0L10.0 -45.6L11.3 -45.3L11.8 -45.1L14.7 -44.1L18.6 -42.3L19.9 -41.4L20.4 -41.3L22.5 -39.9L24.8 -38.1L27.0 -36.2L27.4 -36.2L27.8 -36.4L29.0 -37.6L29.2 -38.2L27.8 -39.7L24.9 -42.0L20.7 -44.7L17.2 -46.5L16.7 -46.6L14.7 -47.5L10.0 -48.9L8.3 -49.2L7.4 -49.4L5.7 -49.6L3.2 -50.0L-2.8 -50.0L-4.3 -49.9L-5.5 -49.6L-7.4 -49.4L-8.7 -49.0L-10.6 -48.7L-11.1 -48.5L-12.0 -48.3L-14.5 -47.5L-17.9 -46.1L-22.8 -43.4L-26.7 -40.6L-28.4 -39.1L-29.1 -38.3L-29.1 -38.0ZM-21.0 -29.6L-20.6 -29.5L-20.2 -29.7L-16.9 -32.4L-15.1 -33.6L-11.7 -35.3L-9.9 -36.0L-7.6 -36.7L-6.7 -36.8L-6.1 -37.1L-2.3 -37.7L2.3 -37.7L5.7 -37.1L7.1 -36.7L8.2 -36.6L8.7 -36.3L9.9 -36.0L10.7 -35.6L11.7 -35.3L12.1 -35.0L12.7 -34.9L16.0 -33.1L20.6 -29.5L21.1 -29.6L22.7 -31.3L22.6 -31.8L21.7 -32.7L19.1 -34.8L15.4 -37.0L11.3 -38.9L11.0 -38.9L7.6 -40.0L4.6 -40.5L1.9 -40.7L-3.4 -40.7L-4.6 -40.5L-6.3 -40.1L-6.9 -40.1L-9.6 -39.4L-10.4 -39.0L-11.5 -38.7L-13.1 -38.0L-16.4 -36.3L-19.3 -34.5L-22.8 -31.6L-22.7 -31.0L-21.0 -29.6ZM-14.5 -23.0L-14.2 -23.0L-13.5 -23.3L-12.2 -24.4L-10.1 -25.8L-7.3 -27.2L-6.7 -27.4L-6.2 -27.6L-3.0 -28.3L1.8 -28.5L4.4 -28.2L5.0 -27.9L6.7 -27.5L8.4 -26.7L9.0 -26.5L11.0 -25.3L13.9 -23.0L14.7 -23.0L15.9 -24.1L16.2 -24.7L16.1 -25.2L13.8 -27.2L12.4 -28.1L9.0 -29.9L8.3 -30.1L7.0 -30.6L6.2 -30.8L5.1 -31.2L1.3 -31.7L-1.1 -31.7L-4.2 -31.3L-7.0 -30.6L-7.8 -30.2L-8.5 -30.1L-12.1 -28.3L-13.6 -27.3L-16.1 -25.0L-16.0 -24.5L-14.5 -23.0ZM-8.0 -16.6L-7.3 -16.6L-5.9 -17.6L-3.7 -18.7L-1.6 -19.3L1.1 -19.3L3.8 -18.7L5.7 -17.7L7.5 -16.5L8.0 -16.5L9.7 -18.4L9.7 -18.6L8.3 -19.9L6.7 -20.9L4.5 -21.8L3.9 -21.8L2.8 -22.3L2.2 -22.3L1.8 -22.4L-1.5 -22.4L-4.6 -21.7L-7.1 -20.6L-9.1 -19.1L-9.5 -18.6L-9.5 -18.3L-8.0 -16.6ZM28.9 -30.9L28.9 -30.6L29.1 -30.5L40.3 -30.4L40.9 -29.9L40.7 8.0L40.2 13.5L39.8 14.9L39.6 15.9L38.9 18.2L38.7 18.4L38.3 18.5L36.4 17.3L35.2 16.8L33.6 16.2L32.2 16.0L30.6 16.0L29.0 16.2L27.5 16.8L25.8 17.7L25.5 17.7L25.4 17.5L25.5 17.2L28.1 14.1L30.6 10.3L32.4 6.6L33.7 3.0L33.7 2.6L34.3 0.7L34.8 -3.4L34.8 -8.3L34.3 -12.0L34.0 -13.1L33.6 -14.0L33.2 -14.0L31.3 -12.2L31.2 -11.5L31.4 -10.6L31.5 -8.4L31.7 -8.0L31.7 -6.1L31.7 -3.3L31.4 -0.8L30.8 1.4L30.8 1.8L29.7 5.2L28.5 8.0L27.2 10.2L25.7 12.4L24.1 14.2L21.2 17.1L18.9 18.9L17.9 18.9L14.6 17.5L14.4 17.8L14.5 19.8L15.6 20.6L17.8 21.6L18.9 21.8L20.1 22.0L22.2 22.0L23.8 21.7L25.3 21.1L27.7 19.8L29.7 18.9L30.8 18.8L32.9 18.9L34.4 19.5L36.2 20.5L37.0 21.0L37.5 21.6L37.5 22.3L36.6 24.4L35.9 25.5L35.2 26.2L34.5 26.1L32.4 25.5L29.4 25.6L27.4 26.2L24.1 28.3L22.1 28.9L19.5 28.9L18.5 28.6L16.6 27.7L15.4 26.9L13.1 25.9L12.6 26.0L12.3 26.2L11.4 27.8L11.5 28.2L13.6 29.0L16.7 30.8L17.7 31.2L19.9 31.7L21.6 31.7L24.2 31.2L25.5 30.6L27.7 29.2L29.4 28.4L33.1 28.4L33.6 28.9L33.6 29.4L32.0 31.5L28.0 35.7L26.4 37.1L24.7 38.2L24.1 38.5L22.6 38.9L20.6 38.9L18.9 38.5L17.2 37.8L14.5 36.1L13.1 35.6L11.5 35.4L8.8 35.4L8.0 35.6L6.3 36.3L3.4 37.9L1.8 38.5L-0.5 38.6L-2.3 38.4L-3.8 37.7L-6.0 36.3L-7.8 35.6L-8.5 35.4L-11.9 35.4L-12.6 35.6L-14.2 36.1L-16.2 37.2L-16.7 37.7L-18.1 38.4L-19.9 38.9L-23.0 38.8L-24.1 38.4L-25.4 37.7L-27.0 36.6L-28.7 35.0L-31.2 32.4L-33.6 29.3L-33.6 29.0L-33.4 28.7L-33.0 28.5L-32.2 28.3L-29.4 28.4L-28.6 28.8L-28.0 29.0L-26.6 29.9L-26.2 30.1L-25.7 30.5L-24.6 31.0L-22.8 31.6L-21.8 31.7L-19.8 31.7L-17.4 31.2L-16.0 30.6L-14.9 29.8L-13.4 29.0L-11.7 28.3L-8.7 28.4L-6.8 29.2L-3.5 31.2L-2.6 31.3L-2.4 31.1L-2.3 30.6L-2.4 29.0L-2.8 28.6L-5.7 26.7L-6.2 26.5L-6.9 26.1L-9.2 25.5L-11.7 25.5L-13.5 26.0L-15.2 26.8L-17.6 28.3L-19.2 28.9L-20.3 29.0L-21.4 29.0L-23.2 28.6L-23.9 28.3L-26.0 26.9L-27.6 26.1L-28.4 26.0L-29.4 25.5L-32.8 25.5L-34.4 26.1L-35.2 26.2L-35.5 26.0L-36.0 25.4L-37.4 22.3L-37.4 21.6L-36.8 21.0L-35.0 19.9L-33.2 19.1L-32.3 18.9L-29.5 18.9L-27.6 19.8L-25.3 21.1L-23.3 21.8L-19.4 21.9L-18.2 21.7L-16.7 21.1L-14.2 19.6L-12.6 18.9L-10.0 18.7L-9.1 18.8L-8.0 19.1L-7.6 19.3L-6.7 19.6L-4.1 21.3L-3.0 21.7L-2.3 21.7L-1.8 21.2L-1.7 18.6L-1.6 18.0L-0.5 17.2L2.7 15.8L3.0 15.9L3.0 16.5L2.5 17.1L1.3 20.0L0.7 22.2L0.5 25.7L0.6 31.6L0.8 31.9L1.1 32.0L2.1 31.7L3.4 31.2L5.6 29.8L7.9 27.6L8.9 26.4L10.0 24.4L11.1 21.4L11.7 18.3L11.7 15.0L11.3 12.4L11.3 11.0L14.9 7.5L15.9 6.3L16.6 5.2L17.7 2.5L18.2 -0.7L18.4 -2.6L18.8 -3.5L20.0 -5.1L31.2 -16.4L31.2 -16.9L29.4 -17.5L27.1 -17.9L24.7 -17.9L22.3 -17.7L19.5 -17.0L17.5 -16.1L15.4 -15.0L13.8 -14.0L11.3 -11.8L-8.2 7.1L-8.7 7.6L-10.4 8.4L-10.7 8.4L-11.7 8.8L-14.9 9.0L-17.0 8.8L-19.3 7.8L-20.5 7.0L-22.3 5.2L-23.4 3.5L-24.1 2.0L-24.6 -0.2L-24.6 -2.7L-24.4 -3.2L-24.0 -3.5L-21.7 -3.3L-19.9 -3.4L-18.2 -3.7L-16.3 -4.4L-14.7 -5.5L-13.1 -7.1L-11.9 -9.1L-11.2 -10.7L-11.3 -11.1L-12.6 -11.5L-14.7 -11.8L-18.7 -11.8L-19.8 -11.6L-20.3 -11.3L-21.2 -11.1L-22.9 -10.2L-23.7 -9.5L-24.1 -9.4L-24.4 -9.4L-24.7 -9.9L-24.7 -10.5L-25.0 -11.5L-25.7 -13.0L-26.5 -14.3L-27.4 -15.2L-29.2 -16.7L-30.2 -17.4L-32.7 -18.8L-33.1 -18.9L-33.5 -18.9L-33.7 -18.6L-34.0 -17.9L-34.3 -15.8L-34.3 -13.8L-34.1 -12.1L-33.4 -10.2L-32.6 -8.8L-30.9 -7.0L-29.8 -6.0L-28.5 -5.2L-28.3 -4.9L-28.3 -4.1L-28.7 -3.1L-29.4 0.7L-29.4 5.9L-29.2 7.1L-28.1 11.5L-26.7 14.4L-24.4 18.0L-24.6 18.2L-24.9 18.2L-25.8 17.7L-26.8 17.0L-28.7 16.2L-29.8 16.0L-32.6 16.1L-34.7 16.6L-36.7 17.6L-37.9 18.4L-38.5 18.6L-38.9 18.1L-39.9 14.5L-40.2 12.3L-40.6 10.3L-40.7 8.7L-40.7 -29.8L-40.6 -30.1L-40.2 -30.3L-29.3 -30.4L-29.0 -30.6L-29.1 -31.1L-31.5 -33.4L-43.4 -33.3L-43.6 -33.2L-43.7 -26.8L-43.7 9.2L-43.6 9.4L-43.4 12.0L-43.2 13.0L-42.9 15.0L-41.8 19.5L-40.0 24.2L-38.2 27.8L-36.3 30.7L-34.3 33.6L-32.6 35.6L-29.9 38.3L-27.6 40.2L-25.6 41.8L-21.2 44.6L-20.5 44.8L-17.7 46.4L-14.5 47.6L-10.5 48.9L-8.6 49.2L-7.6 49.4L-2.7 50.0L3.3 50.0L4.8 49.7L6.7 49.6L10.3 48.9L14.1 47.8L16.3 46.9L16.8 46.7L17.4 46.5L19.5 45.4L20.1 45.3L20.7 44.8L22.3 44.0L25.3 42.1L29.4 38.7L32.2 36.1L34.7 33.1L37.0 29.9L39.4 25.5L40.7 22.7L41.8 19.5L42.1 18.2L42.5 17.0L43.6 11.9L43.7 9.7L43.7 -32.5L43.6 -33.4L31.6 -33.5L30.8 -32.9L28.9 -30.9ZM16.3 43.7L11.7 45.3L6.2 46.6L4.0 46.7L2.6 47.0L-2.1 47.0L-6.5 46.6L-11.4 45.5L-12.8 44.9L-14.7 44.4L-16.3 43.7L-18.2 42.7L-18.9 42.4L-19.7 41.6L-19.3 41.4L-18.1 41.2L-16.2 40.5L-12.6 38.5L-11.9 38.3L-8.6 38.3L-7.0 38.9L-4.4 40.5L-3.0 41.1L-1.2 41.4L1.3 41.4L2.5 41.2L3.8 40.8L5.6 40.0L6.8 39.1L8.7 38.3L11.1 38.2L12.9 38.4L14.9 39.5L16.7 40.7L18.1 41.2L19.4 41.4L19.8 41.6L19.5 42.0L18.9 42.4L16.3 43.7ZM13.9 0.4L14.3 1.1L14.1 1.9L13.3 3.0L12.6 3.2L11.9 3.2L11.1 3.0L10.6 2.4L10.3 1.6L10.3 0.9L10.6 0.2L11.1 -0.3L12.0 -0.7L12.9 -0.6L13.3 -0.3L13.9 0.4Z"/></svg><div><span class="arch">WHALEZE</span><small>RADAR ANTI-COLLISION BALEINES</small></div></div>
+  <div class="sur"><i></i>Zone d'observation active</div>
+  <h1 class="arch">Elles sont là.</h1>
+  <p class="tag">Le radar qui veille sur les baleines et ceux qui naviguent. Station autonome, 42 m du fond au sommet du mât.</p>
+</header>
+<div class="facts">
+  <div><b class="arch">+27 m</b>sommet du mât météo</div>
+  <div><b class="arch">+17 m</b>toit 8 × 8 m · drone</div>
+  <div><b class="arch">+14 m</b>pont équipements · IA</div>
+  <div class="al"><b class="arch">+12 m</b>niveau cyclone</div>
+  <div><b class="arch">−15 m</b>fond · jacket 3 pieds</div>
+</div>
+<div class="modes"><button data-m="maquette" class="on">Maquette</button><button data-m="scene">Scène large</button></div>
+<div class="bar">
+  <span id="views"></span>
+  <button id="water">Eau</button>
+  <button id="spin">Rotation</button>
+</div>
+<svg class="houle" viewBox="0 0 1200 46" preserveAspectRatio="none" fill="none" stroke-linecap="round" stroke-width="3">
+  <path d="M0 14 Q 50 4 100 14 T 200 14 T 300 14 T 400 14 T 500 14 T 600 14 T 700 14 T 800 14 T 900 14 T 1000 14 T 1100 14 T 1200 14" stroke="#3FA9F5"/>
+  <path d="M0 26 Q 50 16 100 26 T 200 26 T 300 26 T 400 26 T 500 26 T 600 26 T 700 26 T 800 26 T 900 26 T 1000 26 T 1100 26 T 1200 26" stroke="#2C7FC0" opacity=".8"/>
+  <path d="M0 38 Q 50 28 100 38 T 200 38 T 300 38 T 400 38 T 500 38 T 600 38 T 700 38 T 800 38 T 900 38 T 1000 38 T 1100 38 T 1200 38" stroke="#3C5372"/>
+</svg>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const URLS = {maquette: 'station.json', scene: 'scene.json'};
+const MOBILE = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.75 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const bg = document.createElement('canvas'); bg.width = 2; bg.height = 256;
+const g = bg.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+gr.addColorStop(0, '#1c2d4f'); gr.addColorStop(.65, '#0C1429'); gr.addColorStop(1, '#0C1429'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+scene.background = new THREE.CanvasTexture(bg); scene.background.colorSpace = THREE.SRGBColorSpace;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const sun = new THREE.DirectionalLight('#fff6e8', 2.2);
+sun.position.set(-30, 60, 40); sun.castShadow = true;
+sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
+Object.assign(sun.shadow.camera, {left: -25, right: 25, top: 50, bottom: -8, near: 1, far: 150});
+scene.add(sun); scene.add(new THREE.HemisphereLight('#cfe6ff', '#6b5d48', 0.5));
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.target.set(0, 20, 0);
+
+const water = new THREE.Mesh(new THREE.BoxGeometry(21.9, 15, 21.9),
+  new THREE.MeshPhysicalMaterial({color: '#2bb3c9', transparent: true, opacity: 0.22, roughness: 0.1, depthWrite: false}));
+water.position.y = 7.5; water.visible = false; scene.add(water);
+
+const VIEWS = {
+  maquette: {
+    iso:   {label: '3/4',         p: [60, 30, 70],  t: [-4, 16, 0]},
+    front: {label: 'Face',        p: [0, 17, 112],  t: [0, 17, 0]},
+    top:   {label: 'Dessus',      p: [0, 95, 0.02], t: [0, 0, 0]},
+    deck:  {label: 'Pont & toit', p: [6, 44, 19],   t: [-1, 31.2, 0]},
+    map:   {label: 'Hydrophones', p: [-14, 9, 4],   t: [-8, 0, 8]},
+  },
+  scene: {
+    s_iso:   {label: 'Station',        p: [175, 70, 235],     t: [60, 8, 45]},
+    s_under: {label: 'Sous l\'eau',    p: [16, 6, 30],        t: [2, 7, 0], fog: [10, 140]},
+    s_whale: {label: 'Baleine',        p: [128, 8, 124],      t: [150, 9, 95], fog: [10, 160]},
+    s_wide:  {label: 'Plan large',     p: [-1500, 1400, 2700], t: [600, -60, 0]},
+    s_reef:  {label: 'Tombant 500 m',  p: [1450, 520, 1100],  t: [2050, -150, 0]},
+  }
+};
+const models = {}; let mode = 'maquette'; let anim = null;
+function go(name, instant) {
+  const v = VIEWS[mode][name];
+  const from = {p: camera.position.clone(), t: controls.target.clone()};
+  const tt = new THREE.Vector3(...v.t), pp = new THREE.Vector3(...v.p);
+  // portrait screens: step back so the whole station fits between the title and the buttons
+  const k = camera.aspect < 1 ? Math.min(2.4, 1.05 / camera.aspect) : (camera.aspect < 1.3 ? 1.25 : 1.3);
+  pp.sub(tt).multiplyScalar(k).add(tt);
+  if (camera.aspect < 1 && mode === 'maquette') { tt.y -= 2; pp.y -= 2; }
+  const to = {p: pp, t: tt};
+  curView = name;
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === name));
+  scene.fog = v.fog ? new THREE.Fog('#0E5A78', v.fog[0], v.fog[1]) : null;
+  if (instant) { camera.position.copy(to.p); controls.target.copy(to.t); return; }
+  anim = {from, to, t0: performance.now()};
+}
+function setMode(m, instant) {
+  if (!models[m]) { loadModel(m, () => setMode(m, instant)); return; }
+  mode = m;
+  for (const k in models) models[k].visible = (k === m);
+  document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const box = document.getElementById('views'); box.innerHTML = '';
+  for (const [k, v] of Object.entries(VIEWS[m])) {
+    const b = document.createElement('button'); b.dataset.v = k; b.textContent = v.label; b.onclick = () => go(k); box.appendChild(b);
+  }
+  document.querySelector('.bar').scrollLeft = 0;
+  document.getElementById('water').style.display = m === 'maquette' ? '' : 'none';
+  if (m !== 'maquette') water.visible = false;
+  controls.maxDistance = m === 'maquette' ? 300 : 9000;
+  go(Object.keys(VIEWS[m])[0], instant);
+}
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
+document.getElementById('water').onclick = e => { water.visible = !water.visible; e.target.classList.toggle('on', water.visible); };
+document.getElementById('spin').onclick = e => { controls.autoRotate = !controls.autoRotate; e.target.classList.toggle('on', controls.autoRotate); };
+controls.autoRotateSpeed = 0.8;
+
+const loader = new GLTFLoader(), loadEl = document.getElementById('load'), lp = document.getElementById('lp'), lt = document.getElementById('lt');
+const SIZE = {maquette: 2887104, scene: 3188064};
+let busy = false;
+function loadModel(k, done) {
+  if (busy) return; busy = true;
+  lt.textContent = k === 'maquette' ? 'Chargement de la maquette…' : 'Chargement de la scène large…';
+  lp.style.width = '0%'; loadEl.style.opacity = 1;
+  const fail = err => { console.error(err); lt.textContent = 'Le modèle n\'a pas pu être chargé. Rechargez la page.'; busy = false; };
+  (async () => {
+    // read the glTF JSON from the page's own file, with real progress
+    const r = await fetch(URLS[k]); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const total = +r.headers.get('content-length') || SIZE[k], rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const {done: d, value} = await rd.read(); if (d) break; parts.push(value); got += value.length; lp.style.width = Math.min(100, Math.round(100 * got / total)) + '%'; }
+    const raw = new Uint8Array(got); let o = 0; for (const p of parts) { raw.set(p, o); o += p.length; }
+    const json = JSON.parse(new TextDecoder().decode(raw));
+    // decode the embedded buffer here (the host blocks fetching data: URIs) and rebuild a binary GLB in memory
+    const uri = json.buffers[0].uri, b64 = uri.slice(uri.indexOf(',') + 1), bs = atob(b64);
+    const bin = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) bin[i] = bs.charCodeAt(i);
+    delete json.buffers[0].uri; json.buffers[0].byteLength = bin.length;
+    let js = new TextEncoder().encode(JSON.stringify(json));
+    const jp = (4 - js.length % 4) % 4, bp = (4 - bin.length % 4) % 4;
+    const jl = js.length + jp, bl = bin.length + bp, glb = new ArrayBuffer(12 + 8 + jl + 8 + bl), dv = new DataView(glb), u8 = new Uint8Array(glb);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.byteLength, true);
+    dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); u8.set(js, 20); u8.fill(0x20, 20 + js.length, 20 + jl);
+    dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); u8.set(bin, 28 + jl);
+    loader.parse(glb, '', gltf => {
+      gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = !MOBILE || k === 'maquette'; o.receiveShadow = true;
+        if (o.material) { o.material.side = THREE.DoubleSide; if (o.material.transparent) { o.material.depthWrite = false; o.renderOrder = 2; } } } });
+      gltf.scene.visible = false; models[k] = gltf.scene; scene.add(gltf.scene);
+      loadEl.style.opacity = 0; busy = false; window.__ready = true; done();
+    }, fail);
+  })().catch(fail);
+}
+const hint = document.getElementById('hint');
+if (!matchMedia('(pointer: coarse)').matches) hint.textContent = 'Glissez pour tourner · molette pour zoomer';
+controls.addEventListener('start', () => { hint.style.opacity = 0; anim = null; });
+
+let lastPortrait = null, curView = null;
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const p = w < h;
+  if (lastPortrait !== null && p !== lastPortrait && curView && models[mode]) go(curView, true);   // phone rotated: reframe
+  lastPortrait = p;
+}
+addEventListener('resize', resize); resize(); setMode('maquette', true);
+
+function frame(now) {
+  if (anim) {
+    const k = Math.min(1, (now - anim.t0) / 900), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+    camera.position.lerpVectors(anim.from.p, anim.to.p, e); controls.target.lerpVectors(anim.from.t, anim.to.t, e);
+    if (k === 1) anim = null;
+  }
+  controls.update(); renderer.render(scene, camera);
+  if (!window.__noloop) requestAnimationFrame(frame);
+}
+window.__go = go; window.__mode = m => setMode(m, true); window.__render = () => { controls.update(); renderer.render(scene, camera); };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
